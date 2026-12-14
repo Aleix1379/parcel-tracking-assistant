@@ -8,14 +8,14 @@ apps/
   backend/    FastAPI application
 ```
 
-Requires Node.js 22.12+ and Python 3.10+.
+Requires Node.js 22.12+, pnpm 12.4.2, and Python 3.10+.
 
 ## Setup
 
 From the repository root:
 
 ```sh
-npm install
+pnpm install --frozen-lockfile
 python3 -m venv apps/backend/.venv
 apps/backend/.venv/bin/python -m pip install -r apps/backend/requirements.txt
 ```
@@ -25,11 +25,11 @@ apps/backend/.venv/bin/python -m pip install -r apps/backend/requirements.txt
 Run each command in a separate terminal, from the repository root:
 
 ```sh
-npm run dev:frontend
+pnpm run dev:frontend
 ```
 
 ```sh
-npm run dev:backend
+pnpm run dev:backend
 ```
 
 Open the frontend at the URL printed by Vite (normally http://localhost:5173).
@@ -38,7 +38,7 @@ The backend health endpoint is http://127.0.0.1:8000/health and its API document
 ## Build
 
 ```sh
-npm run build
+pnpm run build
 ```
 
 This type-checks the frontend and writes its production build to `apps/frontend/dist`.
