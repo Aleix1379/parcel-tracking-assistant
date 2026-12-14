@@ -1,0 +1,38 @@
+:root {
+  --color-background: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-text: #17263a;
+  --color-text-muted: #475569;
+  --color-border: #cbd5e1;
+  --color-focus: #1d4ed8;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-12: 3rem;
+  --radius-panel: 1rem;
+
+  color: var(--color-text);
+  background-color: var(--color-background);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding-inline: var(--space-4);
+}
+
+:where(button, input, select, textarea) {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 0.1875rem solid var(--color-focus);
+  outline-offset: 0.1875rem;
+}

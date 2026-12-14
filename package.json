@@ -5,7 +5,11 @@
   "scripts": {
     "dev:frontend": "pnpm --filter @parcel/frontend run dev",
     "dev:backend": "cd apps/backend && .venv/bin/python -m uvicorn app.main:app --reload",
-    "build": "pnpm --filter @parcel/frontend run build"
+    "build": "pnpm --filter @parcel/frontend run build",
+    "test": "pnpm --filter @parcel/frontend run test",
+    "lint": "pnpm --filter @parcel/frontend run lint",
+    "format": "pnpm --filter @parcel/frontend run format",
+    "format:check": "pnpm --filter @parcel/frontend run format:check"
   },
-  "engines": { "node": ">=22.12.0" }
+  "engines": { "node": "^22.12.0 || >=24.0.0" }
 }

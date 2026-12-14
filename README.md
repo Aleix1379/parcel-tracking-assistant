@@ -8,7 +8,8 @@ apps/
   backend/    FastAPI application
 ```
 
-Requires Node.js 22.12+, pnpm 12.4.2, and Python 3.10+.
+Requires Node.js 22.12 or later in the 22.x series, or Node.js 24 and newer.
+Use pnpm 12.4.2 and Python 3.10 or later.
 
 ## Setup
 
@@ -33,7 +34,15 @@ pnpm run dev:backend
 ```
 
 Open the frontend at the URL printed by Vite (normally http://localhost:5173).
-The backend health endpoint is http://127.0.0.1:8000/health and its API documentation is at http://127.0.0.1:8000/docs.
+Vite forwards requests under `/api/` to FastAPI on port `8000`, stripping the
+`/api` prefix. With both apps running, check the connection through Vite.
+
+```sh
+curl --fail http://localhost:5173/api/health
+```
+
+The expected response is `{"status":"ok"}`. If Vite prints a different port, use
+that port in the command. FastAPI's docs are available at http://127.0.0.1:8000/docs.
 
 ## Build
 
@@ -44,4 +53,22 @@ pnpm run build
 This type-checks the frontend and writes its production build to `apps/frontend/dist`.
 The backend runs directly from Python source.
 
-The frontend and backend are independent placeholders. Application features and API integration will be added later.
+For production, serve the frontend and API on the same origin. Configure the
+hosting platform or reverse proxy to strip `/api` and forward those requests to
+FastAPI. The production frontend build does not include the Vite proxy.
+
+## Frontend linting and formatting
+
+Run these commands from the repository root.
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm run lint` | Check the frontend with Biome, including React Hook rules. |
+| `pnpm run format:check` | Check frontend formatting without editing files. |
+| `pnpm run format` | Apply the frontend formatting rules. |
+
+## Frontend tests
+
+Run `pnpm test` from the repository root. Vitest runs the frontend tests once.
+The app smoke test uses React Testing Library and jsdom to verify that the main
+heading renders without starting the backend.
