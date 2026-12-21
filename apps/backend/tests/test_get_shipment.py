@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 
 
@@ -27,6 +29,21 @@ def test_get_failed_attempt_has_null_estimate(client):
     assert body["status"] == "failed_attempt"
     assert body["delivered_at"] is None
     assert body["estimated_delivery"] is None
+
+
+def test_events_are_newest_first(client):
+    response = client.get("/shipments/fastparcel/FP123456789")
+    body = response.json()
+
+    assert response.status_code == 200
+
+    events = body["events"]
+
+    for index in range(len(events) - 1):
+        current_date = datetime.fromisoformat(events[index]["occurred_at"])
+        next_date = datetime.fromisoformat(events[index + 1]["occurred_at"])
+
+        assert current_date >= next_date, f"event {index} is older than event {index + 1}"
 
 
 if __name__ == "__main__":
