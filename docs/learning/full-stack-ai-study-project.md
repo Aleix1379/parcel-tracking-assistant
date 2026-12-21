@@ -3,9 +3,9 @@
 - **Focus** — Full stack development with AI
 - **Format** — Practical, individual, progressive project
 - **Status** — Learning proposal, open to changes
-- **Project** — [Initial shipment tracking idea in the local workspace](../../../../ideas/seguimiento-envios-ia.md)
+- **Project** — [Initial shipment tracking idea in the local workspace](../../../../ideas/parcel-tracking-ai-idea.md)
 
-**Where to start.** Phase 0 is complete. Begin with the [first Phase 1 exercise](#next-exercise).
+**Where to start.** Phase 0 is complete. Begin with the [first Phase 1 exercise](phase-1-interface.md#first-exercise--render-the-package-list).
 
 ## Overview
 
@@ -80,6 +80,8 @@ You can spend several sessions on a stage and repeat an exercise if a concept is
 **Check:** can you distinguish when a tracking event occurred from when you checked the status? What would you show if the estimated date is missing?
 
 ## Phase 1 · Build the interface
+
+Follow the [Phase 1 exercise guide](phase-1-interface.md).
 
 **Learn:** components, types, forms, state, accessibility, and responsive design.
 
