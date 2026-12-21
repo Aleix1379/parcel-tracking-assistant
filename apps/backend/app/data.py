@@ -28,4 +28,24 @@ SHIPMENTS = {
             },
         ],
     },
+    ("fastparcel", "FP987654321"): {
+        "status": "failed_attempt",
+        "tracking_id": "FP987654321",
+        "carrier": {
+            "code": "fastparcel",
+            "name": "FastParcel",
+            "service": None,
+            "tracking_url": "https://fastparcel.example/track/FP987654321",
+        },
+        "estimated_delivery": None,
+        "delivered_at": None,
+        "last_checked_at": "2026-12-14T10:15:00+01:00",
+        "events": [
+            {
+                "occurred_at": "2026-12-14T10:00:00+01:00",
+                "description": "Delivery attempt failed: recipient unavailable",
+                "location": "Barcelona",
+            },
+        ],
+    },
 }
