@@ -1,3 +1,5 @@
+import re
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -24,6 +26,15 @@ def get_shipment(carrier: str, tracking_id: str):
             detail={
                 "error": "carrier_not_found",
                 "message": f"Carrier '{carrier}' is not supported.",
+            },
+        )
+
+    if not re.fullmatch(r"FP[0-9]{9}", tracking_id):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "error": "invalid_tracking_id",
+                "message": "Expected 'FP' followed by 9 digits, for example FP123456789.",
             },
         )
 

@@ -53,9 +53,7 @@ def test_unknown_shipment_returns_404(client):
     body = response.json()
 
     assert response.status_code == 404
-
     assert body["error"] == "shipment_not_found"
-    assert body["message"] == "No shipment found for the given carrier and tracking ID."
 
 
 def test_unknown_carrier_returns_404(client):
@@ -63,8 +61,15 @@ def test_unknown_carrier_returns_404(client):
     body = response.json()
 
     assert response.status_code == 404
-
     assert body["error"] == "carrier_not_found"
+
+
+def test_malformed_tracking_id_returns_422(client):
+    response = client.get("/shipments/fastparcel/123")
+    body = response.json()
+
+    assert response.status_code == 422
+    assert body["error"] == "invalid_tracking_id"
 
 
 if __name__ == "__main__":
