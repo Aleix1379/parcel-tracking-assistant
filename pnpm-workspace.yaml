@@ -1,2 +1,4 @@
 packages:
   - apps/frontend
+allowBuilds:
+  simple-git-hooks: false

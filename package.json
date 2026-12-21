@@ -9,7 +9,17 @@
     "test": "pnpm --filter @parcel/frontend run test",
     "lint": "pnpm --filter @parcel/frontend run lint",
     "format": "pnpm --filter @parcel/frontend run format",
-    "format:check": "pnpm --filter @parcel/frontend run format:check"
+    "format:check": "pnpm --filter @parcel/frontend run format:check",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run test",
+    "prepare": "simple-git-hooks"
   },
-  "engines": { "node": "^22.12.0 || >=24.0.0" }
+  "simple-git-hooks": {
+    "pre-commit": "pnpm run check"
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "devDependencies": {
+    "simple-git-hooks": "^2.14.0"
+  }
 }
