@@ -43,7 +43,19 @@ def test_events_are_newest_first(client):
         current_date = datetime.fromisoformat(events[index]["occurred_at"])
         next_date = datetime.fromisoformat(events[index + 1]["occurred_at"])
 
-        assert current_date >= next_date, f"event {index} is older than event {index + 1}"
+        assert current_date >= next_date, (
+            f"event {index} is older than event {index + 1}"
+        )
+
+
+def test_unknown_shipment_returns_404(client):
+    response = client.get("/shipments/fastparcel/FP000000000")
+    body = response.json()
+
+    assert response.status_code == 404
+
+    assert body["error"] == "shipment_not_found"
+    assert body["message"] == "No shipment found for the given carrier and tracking ID."
 
 
 if __name__ == "__main__":
