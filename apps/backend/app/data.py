@@ -1,3 +1,5 @@
+SUPPORTED_CARRIERS = {"fastparcel"}
+
 # Mock data for the shipments API. Keyed by (carrier, tracking_id).
 SHIPMENTS = {
     ("fastparcel", "FP123456789"): {

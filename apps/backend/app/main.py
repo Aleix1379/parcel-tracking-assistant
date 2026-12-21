@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from app.data import SHIPMENTS
+from app.data import SHIPMENTS, SUPPORTED_CARRIERS
 
 app = FastAPI(title="Parcel Tracking Assistant")
 
@@ -18,7 +18,15 @@ def health() -> dict[str, str]:
 
 @app.get("/shipments/{carrier}/{tracking_id}")
 def get_shipment(carrier: str, tracking_id: str):
-    # shipment = SHIPMENTS[(carrier, tracking_id)]
+    if carrier not in SUPPORTED_CARRIERS:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "error": "carrier_not_found",
+                "message": f"Carrier '{carrier}' is not supported.",
+            },
+        )
+
     shipment = SHIPMENTS.get((carrier, tracking_id))
 
     if shipment is None:

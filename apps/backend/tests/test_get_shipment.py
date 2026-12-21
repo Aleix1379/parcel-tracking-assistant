@@ -58,6 +58,15 @@ def test_unknown_shipment_returns_404(client):
     assert body["message"] == "No shipment found for the given carrier and tracking ID."
 
 
+def test_unknown_carrier_returns_404(client):
+    response = client.get("/shipments/unknowncarrier/FP123456789")
+    body = response.json()
+
+    assert response.status_code == 404
+
+    assert body["error"] == "carrier_not_found"
+
+
 if __name__ == "__main__":
     # Lets "Run Python File" work: start pytest on this file so pytest.ini is applied.
     raise SystemExit(pytest.main([__file__, "-q"]))
