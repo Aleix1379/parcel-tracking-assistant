@@ -1,10 +1,11 @@
 import re
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from app.data import SUPPORTED_CARRIERS
-from app.sources import ShipmentNotFound, SourceUnavailable, ShipmentSource, get_source
+from app.sources import ShipmentNotFound, ShipmentSource, SourceUnavailable, get_source
 
 app = FastAPI(title="Parcel Tracking Assistant")
 
@@ -21,7 +22,9 @@ def health() -> dict[str, str]:
 
 @app.get("/shipments/{carrier}/{tracking_id}")
 def get_shipment(
-    carrier: str, tracking_id: str, source: ShipmentSource = Depends(get_source)
+    carrier: str,
+    tracking_id: str,
+    source: Annotated[ShipmentSource, Depends(get_source)],
 ):
     if carrier not in SUPPORTED_CARRIERS:
         raise HTTPException(

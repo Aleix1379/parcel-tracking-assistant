@@ -5,6 +5,13 @@ from app.main import app
 from app.sources import get_source, get_unavailable_source
 
 
+@pytest.fixture(autouse=True)
+def reset_dependency_overrides():
+    app.dependency_overrides.clear()
+    yield
+    app.dependency_overrides.clear()
+
+
 def test_get_delivered_shipment_returns_200(client):
     response = client.get("/shipments/fastparcel/FP123456789")
     body = response.json()
@@ -83,6 +90,13 @@ def test_source_failure_returns_503(client):
     assert body["error"] == "source_unavailable"
 
 
+def test_response_carrier_code_matches_path(client):
+    response = client.get("/shipments/fastparcel/FP123456789")
+    body = response.json()
+
+    assert response.status_code == 200
+    assert body["carrier"]["code"] == "fastparcel"
+
+
 if __name__ == "__main__":
-    # Lets "Run Python File" work: start pytest on this file so pytest.ini is applied.
     raise SystemExit(pytest.main([__file__, "-q"]))
