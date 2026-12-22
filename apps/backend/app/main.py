@@ -1,9 +1,10 @@
 import re
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from app.data import SHIPMENTS, SUPPORTED_CARRIERS
+from app.data import SUPPORTED_CARRIERS
+from app.sources import ShipmentNotFound, SourceUnavailable, ShipmentSource, get_source
 
 app = FastAPI(title="Parcel Tracking Assistant")
 
@@ -19,7 +20,9 @@ def health() -> dict[str, str]:
 
 
 @app.get("/shipments/{carrier}/{tracking_id}")
-def get_shipment(carrier: str, tracking_id: str):
+def get_shipment(
+    carrier: str, tracking_id: str, source: ShipmentSource = Depends(get_source)
+):
     if carrier not in SUPPORTED_CARRIERS:
         raise HTTPException(
             status_code=404,
@@ -38,14 +41,22 @@ def get_shipment(carrier: str, tracking_id: str):
             },
         )
 
-    shipment = SHIPMENTS.get((carrier, tracking_id))
-
-    if shipment is None:
+    try:
+        shipment = source.get(carrier, tracking_id)
+    except ShipmentNotFound:
         raise HTTPException(
             status_code=404,
             detail={
                 "error": "shipment_not_found",
                 "message": "No shipment found for the given carrier and tracking ID.",
+            },
+        )
+    except SourceUnavailable:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "source_unavailable",
+                "message": "The service is not available.",
             },
         )
 

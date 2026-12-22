@@ -1,6 +1,8 @@
 from datetime import datetime
 
 import pytest
+from app.main import app
+from app.sources import get_source, get_unavailable_source
 
 
 def test_get_delivered_shipment_returns_200(client):
@@ -70,6 +72,15 @@ def test_malformed_tracking_id_returns_422(client):
 
     assert response.status_code == 422
     assert body["error"] == "invalid_tracking_id"
+
+
+def test_source_failure_returns_503(client):
+    app.dependency_overrides[get_source] = get_unavailable_source
+    response = client.get("/shipments/fastparcel/FP123456789")
+    body = response.json()
+
+    assert response.status_code == 503
+    assert body["error"] == "source_unavailable"
 
 
 if __name__ == "__main__":
