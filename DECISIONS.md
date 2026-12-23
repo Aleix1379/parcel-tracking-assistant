@@ -32,3 +32,9 @@ Interview material. One entry per meaningful decision, failure or delegation. Ke
 - **How I measured it:**
   - `test_source_failure_returns_503` uses a fake source that always fails and expects a 503. It is only possible because the route depends on the interface.
   - After the refactor the 6 existing tests still passed, such as `test_get_delivered_shipment_returns_200`, so the behavior did not change.
+
+### 2026-12-23 · Return errors as a flat {error, message} body
+- **Decision:** Our error responses have two fields. `error` is a machine-readable code, so a frontend can render a helpful message to the user, and clients must rely on this field to manage the UI. `message` explains the problem and gives more information to understand it.
+- **Why:** One field is used by the clients (apps) to decide how to inform the user, and the other helps the developer of the client to understand the errors. The body is flat (`{"error": ..., "message": ...}`, not `{"detail": {...}}`) because that is the contract in the spec, it is simpler for the client to read, and it does not tie clients to FastAPI's default wrapper. A custom exception handler sends it for every error.
+- **How I measured it:**
+  - `test_errors_use_error_shape` ensures the errors only have the fields `error` and `message`.
