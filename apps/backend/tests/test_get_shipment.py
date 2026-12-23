@@ -98,5 +98,69 @@ def test_response_carrier_code_matches_path(client):
     assert body["carrier"]["code"] == "fastparcel"
 
 
+def test_delivered_at_only_when_delivered(client):
+    SEED_PATHS = [
+        "/shipments/fastparcel/FP123456789",
+        "/shipments/fastparcel/FP987654321",
+    ]
+
+    for path in SEED_PATHS:
+        response = client.get(path)
+        body = response.json()
+
+        assert response.status_code == 200
+        # TODO: if the status is "delivered", delivered_at is not None;
+        #       otherwise delivered_at is None
+        # assert body["status"] == "delivered" and body["delivered_at"] is not None
+        if body["status"] == "delivered":
+            assert body["delivered_at"] is not None
+        else:
+            assert body["delivered_at"] is None
+
+
+def test_errors_use_error_shape(client):
+    ERROR_CASES = [
+        {
+            "path": "/shipments/fastparcel/FP000000000",
+            "status": 404,
+            "error": "shipment_not_found",
+        },
+        {
+            "path": "/shipments/unknowncarrier/FP123456789",
+            "status": 404,
+            "error": "carrier_not_found",
+        },
+        {
+            "path": "/shipments/fastparcel/123",
+            "status": 422,
+            "error": "invalid_tracking_id",
+        },
+        {
+            "path": "/shipments/fastparcel/fp123456789",
+            "status": 422,
+            "error": "invalid_tracking_id",
+        },
+        {
+            "path": "/shipments/fastparcel/FP12345678",
+            "status": 422,
+            "error": "invalid_tracking_id",
+        },
+        {
+            "path": "/shipments/fastparcel/FP1234567890",
+            "status": 422,
+            "error": "invalid_tracking_id",
+        },
+    ]
+
+    for case in ERROR_CASES:
+        response = client.get(case["path"])
+        body = response.json()
+
+        assert response.status_code == case["status"]
+        assert body["error"] == case["error"]
+
+        assert set(body) == {"error", "message"}
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
