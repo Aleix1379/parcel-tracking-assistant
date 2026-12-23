@@ -10,7 +10,11 @@
     "lint": "pnpm --filter @parcel/frontend run lint",
     "format": "pnpm --filter @parcel/frontend run format",
     "format:check": "pnpm --filter @parcel/frontend run format:check",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run test",
+    "lint:backend": "cd apps/backend && .venv/bin/python -m ruff check app tests",
+    "format:check:backend": "cd apps/backend && .venv/bin/python -m ruff format --check app tests",
+    "test:backend": "cd apps/backend && .venv/bin/python -m pytest -q",
+    "check:backend": "pnpm run lint:backend && pnpm run format:check:backend && pnpm run test:backend",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run test && pnpm run check:backend",
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {
