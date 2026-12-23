@@ -24,3 +24,11 @@ Interview material. One entry per meaningful decision, failure or delegation. Ke
 - **How I measured it:** Two tests.
   `test_unknown_shipment_returns_404` requests /shipments/fastparcel/FP000000000, which does not exist, and expects a 404.
   `test_source_failure_returns_503` uses a fake source that always fails and expects a 503.
+
+### 2026-12-23 · Put the shipment source behind an interface
+- **Decision:** Use a class that implements `ShipmentSource`. It allows changing the source, which helps with testing, since we can use an implementation that raises an error or connects to a database.
+- **Why:** In the tests we override the dependency `get_source` using `app.dependency_overrides[get_source] = get_unavailable_source`, so we don't need to modify the backend code. We don't need tricks to make the API fail, and we can raise errors and test them, like an unavailable server (503).
+  When we stop using hardcoded data and use a database, we will not need to modify the backend code. We just create a class that implements `ShipmentSource` and change `get_source`.
+- **How I measured it:**
+  - `test_source_failure_returns_503` uses a fake source that always fails and expects a 503. It is only possible because the route depends on the interface.
+  - After the refactor the 6 existing tests still passed, such as `test_get_delivered_shipment_returns_200`, so the behavior did not change.
