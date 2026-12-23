@@ -17,3 +17,10 @@ Interview material. One entry per meaningful decision, failure or delegation. Ke
 ### 2026-12-21 · Study mode set up
 - **Context:** I can build projects with AI but could not explain RAG, evals, MCP or Python work in an interview.
 - **Decision:** Claude acts as tutor (see CLAUDE.md); I write the core pieces and log decisions here.
+
+### 2026-12-23 · 404 for a missing shipment, 503 for an unavailable source
+- **Decision:** Use 404 when the app works well but does not find the information, and 503 when the service is unavailable. A 500 is only a generic server error. The spec uses 404 and 503.
+- **Why:** If an outage returned 404, the user would believe the shipment does not exist, when we simply could not check it. The assistant would repeat that wrong answer with confidence. A 503 says "try again later", and it is not a bug in our code, so a 500 would be wrong.
+- **How I measured it:** Two tests.
+  `test_unknown_shipment_returns_404` requests /shipments/fastparcel/FP000000000, which does not exist, and expects a 404.
+  `test_source_failure_returns_503` uses a fake source that always fails and expects a 503.
