@@ -1,0 +1,3 @@
+# Treat the backend folder as the source root, so `app` is first-party
+# no matter where ruff is run from.
+src = ["."]
