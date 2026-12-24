@@ -1,7 +1,7 @@
 import pytest
 
 from app.main import app
-from app.sources import get_source
+from app.sources import get_source, get_unavailable_source
 
 
 @pytest.fixture(autouse=True)
@@ -63,11 +63,33 @@ def test_get_shipments_empty(client):
 
 
 def test_source_failure_returns_503(client):
-    assert True
+    app.dependency_overrides[get_source] = get_unavailable_source
+    response = client.get("/shipments")
+    body = response.json()
+
+    assert response.status_code == 503
+    assert body["error"] == "source_unavailable"
 
 
 def test_errors_use_error_shape(client):
-    assert True
+    app.dependency_overrides[get_source] = get_unavailable_source
+    ERROR_CASES = [
+        {
+            "path": "/shipments",
+            "status": 503,
+            "error": "source_unavailable",
+        },
+    ]
+
+    for case in ERROR_CASES:
+        response = client.get(case["path"])
+        body = response.json()
+
+        assert response.status_code == case["status"]
+        assert body["error"] == case["error"]
+
+        assert set(body) == {"error", "message"}
+        assert isinstance(body["message"], str)
 
 
 if __name__ == "__main__":
