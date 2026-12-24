@@ -10,7 +10,7 @@ Provide a read-only endpoint that returns the list of shipments. It serves mock 
 
 ### Response 200
 
-Returns a JSON array of shipment objects, sorted by `tracking_id` ascending. An empty list `[]` is a valid response when there are no shipments, not an error. Each item uses the same schema as the single-shipment `Response 200` (snake_case, ISO 8601 dates with UTC offset, `null` for unknown values, `delivered_at` set if and only if `status` is `delivered`, and `events` ordered newest first):
+Returns a JSON array of shipment objects, sorted by `tracking_id` ascending. The API guarantees this order whatever order the data source returns. An empty list `[]` is a valid response when there are no shipments, not an error. Each item uses the same schema as the single-shipment `Response 200` (snake_case, ISO 8601 dates with UTC offset, `null` for unknown values, `delivered_at` set if and only if `status` is `delivered`, and `events` ordered newest first):
 
 - `status` (text, required): one of `in_transit`, `delivered`, `failed_attempt`, `unknown`
 - `carrier` (object, required)

@@ -38,3 +38,12 @@ Interview material. One entry per meaningful decision, failure or delegation. Ke
 - **Why:** One field is used by the clients (apps) to decide how to inform the user, and the other helps the developer of the client to understand the errors. The body is flat (`{"error": ..., "message": ...}`, not `{"detail": {...}}`) because that is the contract in the spec, it is simpler for the client to read, and it does not tie clients to FastAPI's default wrapper. A custom exception handler sends it for every error.
 - **How I measured it:**
   - `test_errors_use_error_shape` ensures the errors only have the fields `error` and `message`.
+
+### 2026-12-24 · The list endpoint sorts in the route, not in the source
+- **Context:** `GET /shipments` must return shipments sorted by `tracking_id` ascending. The source interface got a new method, `list_all`.
+- **Options:** (a) sort inside `MockShipmentSource.list_all`; (b) give `list_all` an optional sort parameter; (c) sort in the route.
+- **Decision:** (c). The order is part of the API contract, so the route guarantees it whatever order the source returns. `list_all` just returns what the source has. I added one sentence to the spec first: "The API guarantees this order whatever order the data source returns."
+- **Why:** With (a) or (b), a future source (database, carrier API) that forgets or ignores the sort silently breaks the promise to clients. With (c) the guarantee lives in one place, and the test can use a fake that returns data out of order. (b) would be a fair choice with a database, where `ORDER BY` is cheap, but the route would still need to enforce the order.
+- **What failed / surprised me:** `test_get_shipments_empty` passed on its first run, because the route already returned the list unchanged, so it was never red. I checked that it can fail by mutating the fake and then the route: it went red both times. `test_list_shipments_returns_all_seeds` was also never red, because I wrote the draft route first.
+- **How I measured it:** `test_get_shipments_sorted` failed with `['FP987654321', 'FP123456789'] != ['FP123456789', 'FP987654321']` before the route sorted, then passed. 15 tests pass.
+- **Delegated to Claude?** Yes: the sort in the route and the sorted and empty tests were written by Claude after I asked for them. I can explain why the sort belongs in the route (see Why), but I did not write that code.
