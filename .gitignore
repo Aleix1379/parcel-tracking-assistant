@@ -19,3 +19,6 @@ htmlcov/
 # Local databases
 *.sqlite3
 *.db
+
+# Editor settings
+.idea/
