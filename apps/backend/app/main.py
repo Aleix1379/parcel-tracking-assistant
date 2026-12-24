@@ -1,4 +1,5 @@
 import re
+from operator import itemgetter
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -18,6 +19,24 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/shipments")
+def get_shipments(
+    source: Annotated[ShipmentSource, Depends(get_source)],
+):
+    try:
+        shipments = source.list_all()
+    except SourceUnavailable:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "source_unavailable",
+                "message": "The shipment source is currently unavailable.",
+            },
+        )
+
+    return sorted(shipments, key=itemgetter("tracking_id"))
 
 
 @app.get("/shipments/{carrier}/{tracking_id}")
@@ -40,7 +59,8 @@ def get_shipment(
             status_code=422,
             detail={
                 "error": "invalid_tracking_id",
-                "message": "Expected 'FP' followed by 9 digits, for example FP123456789.",
+                "message": "Expected 'FP' followed by 9 digits, for example "
+                "FP123456789.",
             },
         )
 

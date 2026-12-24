@@ -14,7 +14,9 @@ class SourceUnavailable(Exception):
 class ShipmentSource(Protocol):
     def get(self, carrier: str, tracking_id: str) -> dict:
         """Return the shipment, or raise ShipmentNotFound / SourceUnavailable."""
-        ...
+
+    def list_all(self) -> list[dict]:
+        """Return all shipments, in any order, or raise SourceUnavailable."""
 
 
 class MockShipmentSource(ShipmentSource):
@@ -26,9 +28,15 @@ class MockShipmentSource(ShipmentSource):
 
         return shipment
 
+    def list_all(self) -> list[dict]:
+        return list(SHIPMENTS.values())
+
 
 class MockShipmentSourceUnavailable(ShipmentSource):
     def get(self, carrier: str, tracking_id: str) -> dict:
+        raise SourceUnavailable
+
+    def list_all(self) -> list[dict]:
         raise SourceUnavailable
 
 

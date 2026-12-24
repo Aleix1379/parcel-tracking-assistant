@@ -164,4 +164,5 @@ def test_errors_use_error_shape(client):
 
 
 if __name__ == "__main__":
+    print("\033[2J\033[3J\033[H", end="")  # clear the terminal
     raise SystemExit(pytest.main([__file__, "-q"]))
